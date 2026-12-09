@@ -1,7 +1,5 @@
 package com.saucedemo.base;
 
-import java.nio.file.Paths;
-
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
@@ -22,35 +20,40 @@ public class BaseTest {
     public void setUp() {
         playwright = Playwright.create();
 
-        boolean isHeadless = Boolean.parseBoolean(ConfigReader.get("headless"));
-        double slowMo = Double.parseDouble(ConfigReader.get("slowMo"));
-        String browserName = ConfigReader.get("browser").toLowerCase();
+        String browserName = ConfigReader.get("browser") != null ? ConfigReader.get("browser") : "chromium";
+        boolean isHeadless = Boolean.parseBoolean(ConfigReader.get("headless") != null ? ConfigReader.get("headless") : "false");
+        double slowMo = Double.parseDouble(ConfigReader.get("slowMo") != null ? ConfigReader.get("slowMo") : "0");
 
         BrowserType.LaunchOptions launchOptions = new BrowserType.LaunchOptions()
                 .setHeadless(isHeadless)
                 .setSlowMo(slowMo);
 
-        switch (browserName) {
-            case "firefox" -> browser = playwright.firefox().launch(launchOptions);
-            case "webkit" -> browser = playwright.webkit().launch(launchOptions);
-            default -> browser = playwright.chromium().launch(launchOptions);
+        if ("firefox".equalsIgnoreCase(browserName)) {
+            browser = playwright.firefox().launch(launchOptions);
+        } else if ("webkit".equalsIgnoreCase(browserName)) {
+            browser = playwright.webkit().launch(launchOptions);
+        } else {
+            browser = playwright.chromium().launch(launchOptions);
         }
 
-        Browser.NewContextOptions contextOptions = new Browser.NewContextOptions()
-                .setBaseURL(ConfigReader.get("baseUrl"));
+        context = browser.newContext(new Browser.NewContextOptions()
+                .setViewportSize(1920, 1080)
+                .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"));
 
-        if (Boolean.parseBoolean(ConfigReader.get("useAuth"))) {
-            contextOptions.setStorageStatePath(Paths.get(ConfigReader.get("authFile")));
-        }
-
-        context = browser.newContext(contextOptions);
         page = context.newPage();
+        page.setDefaultTimeout(45000);
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
-        if (context != null) context.close();
-        if (browser != null) browser.close();
-        if (playwright != null) playwright.close();
+        if (context != null) {
+            context.close();
+        }
+        if (browser != null) {
+            browser.close();
+        }
+        if (playwright != null) {
+            playwright.close();
+        }
     }
 }
