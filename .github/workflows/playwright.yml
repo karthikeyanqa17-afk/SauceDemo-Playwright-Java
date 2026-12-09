@@ -26,6 +26,8 @@ jobs:
         run: mvn test-compile exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="install --with-deps chromium"
 
       - name: Run Playwright TestNG Suite
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: mvn clean test -Dheadless=true
 
       - name: Upload Allure & Surefire Reports

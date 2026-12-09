@@ -2,12 +2,6 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Install Playwright Browsers') {
             steps {
                 script {
@@ -21,6 +15,9 @@ pipeline {
         }
 
         stage('Run Automation Tests') {
+            environment {
+                PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1'
+            }
             steps {
                 script {
                     if (isUnix()) {
