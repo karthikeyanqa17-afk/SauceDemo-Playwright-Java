@@ -16,6 +16,6 @@ public class ConfigReader {
     }
 
     public static String get(String key) {
-        return prop.getProperty(key);
+        return System.getProperty(key, prop.getProperty(key));
     }
 }
